@@ -1,0 +1,40 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# Old landing URL (ads, QR codes, links) -> "/". Query strings (UTMs, gclid) are kept.
+[[redirects]]
+  from = "/vision-2027"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/vision-2027/*"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/obrigado"
+  to = "/obrigado/"
+  status = 301
+
+# Long cache for hashed bundles and media.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/media/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

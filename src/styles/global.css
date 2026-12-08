@@ -1,0 +1,294 @@
+@import 'tailwindcss';
+
+/* Self-hosted fonts (only the weights/styles the page uses) */
+@import '@fontsource/barlow-semi-condensed/latin-500.css';
+@import '@fontsource/barlow-semi-condensed/latin-500-italic.css';
+@import '@fontsource/barlow-semi-condensed/latin-600.css';
+@import '@fontsource/barlow-semi-condensed/latin-600-italic.css';
+@import '@fontsource/barlow-semi-condensed/latin-700-italic.css';
+@import '@fontsource/dm-sans/latin-400.css';
+@import '@fontsource/dm-sans/latin-500.css';
+@import '@fontsource/dm-sans/latin-700.css';
+@import '@fontsource/open-sans/latin-400.css';
+
+/* ------------------------------------------------------------------
+   Design tokens
+   Breakpoints: mobile < 768px, tablet < 1025px
+   ------------------------------------------------------------------ */
+@theme {
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1025px;
+
+  --color-primary: #fff9f6;
+  --color-secondary: #070707;
+  --color-text: #cfc1bd;
+  --color-accent: #ff4001;
+  --color-brand-dark: #290a00;
+
+  --font-display: 'Barlow Semi Condensed', sans-serif;
+  --font-dm: 'DM Sans', sans-serif;
+  --font-body: 'Open Sans', sans-serif;
+
+  --container-boxed: 1280px;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    margin: 0;
+    overflow-x: hidden;
+    background: var(--color-secondary);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  p {
+    margin: 0;
+  }
+  img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+  b,
+  strong {
+    font-weight: 700;
+  }
+}
+
+@layer components {
+  /* Display typography: Barlow Semi Condensed 700 italic uppercase */
+  .heading {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-style: italic;
+    text-transform: uppercase;
+    line-height: 1.1;
+    color: var(--color-primary);
+  }
+
+  /* Gradient text helpers */
+  .gradient-text,
+  .gt-light,
+  .gt-light-b b,
+  .gt-light-span span {
+    background: linear-gradient(90deg, #ff4001 15%, #fff 75%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .gt-light-100,
+  .gt-light-100-b b,
+  .gt-light-100-span span {
+    background: linear-gradient(90deg, #ff4001 15%, #fff 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .gt-light-50 {
+    background: linear-gradient(90deg, #ff4001 15%, #fff 50%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .gradient-text-dark,
+  .gt-dark-b b {
+    background: linear-gradient(90deg, #ff4001 15%, #070707 75%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .gt-light-b b,
+  .gt-light-100-b b,
+  .gt-dark-b b {
+    font-weight: inherit;
+    /* Keep the big highlighted line from pushing the line box down */
+    display: inline-block;
+    line-height: 1.05;
+  }
+  /* Room for descenders/accents so background-clip does not crop them */
+  .gradient-text,
+  .gradient-text-dark,
+  .gt-light-50 {
+    padding-bottom: 0.05em;
+  }
+
+  /* ---------------- CTA buttons ---------------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    border: 1px solid #ff400040;
+    border-radius: 48px;
+    padding: 8px 8px 8px 24px;
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+    font-style: italic;
+    line-height: 1.5;
+    letter-spacing: 0.4px;
+    background: linear-gradient(180deg, #992900 5%, #ff3300 50%);
+    background-size: 120% 200%;
+    background-position: 10% 1%;
+    background-repeat: no-repeat;
+    box-shadow: 0 0 16px 0 rgba(255, 64, 1, 0.5);
+    /* box-shadow is animated by GSAP (glow pulse) — no CSS transition on it */
+    transition:
+      background-position 0.5s,
+      transform 0.3s;
+    cursor: pointer;
+  }
+  .btn {
+    position: relative;
+  }
+  /* Glow pulse layer (opacity animated by GSAP): outer shadow only, never covers the button */
+  .btn-glow {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 28px 0 rgba(255, 64, 1, 0.6);
+    opacity: 0;
+    pointer-events: none;
+    will-change: opacity;
+  }
+  .btn:hover,
+  .btn:focus-visible {
+    background-position: 10% 90%;
+    box-shadow: 0 0 24px 0 rgba(255, 68, 0, 0.65);
+    transform: translateY(-2px);
+  }
+  .btn:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+  .btn-icon {
+    display: inline-flex;
+    background: #fff;
+    padding: 12px;
+    border-radius: 500px;
+    transition: all 0.25s ease-in-out;
+    fill: currentColor;
+  }
+  .btn-icon svg {
+    width: 1em;
+    height: 1em;
+  }
+  .btn:hover .btn-icon {
+    transform: rotate(45deg);
+  }
+  /* Bright variant */
+  .btn-bright {
+    color: var(--color-brand-dark);
+    padding: 8px 8px 8px 32px;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    background: linear-gradient(180deg, #ff8f66 5%, #ff3300 50%);
+    background-size: 120% 200%;
+    background-position: 10% 1%;
+    background-repeat: no-repeat;
+  }
+  @media (max-width: 767px) {
+    .btn {
+      font-size: 13px;
+      padding: 8px 16px;
+    }
+  }
+
+  /* Pill headings */
+  .pill {
+    font-family: var(--font-display);
+    font-style: italic;
+    text-transform: uppercase;
+    background: var(--color-accent);
+    border-radius: 48px;
+    padding: 4px 24px;
+    color: var(--color-primary);
+  }
+
+  .glass {
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
+  /* ---------------- Journey section cards ---------------- */
+  .journey-card {
+    position: relative;
+    z-index: 20;
+    opacity: 0.1;
+    filter: blur(5px);
+    transform: translateY(60px);
+    will-change: opacity, transform, filter;
+  }
+  .journey-card--left {
+    margin-left: 3%;
+    margin-right: auto;
+    text-align: left;
+  }
+  .journey-card--right {
+    margin-left: auto;
+    margin-right: 3%;
+    text-align: left;
+  }
+  @media (max-width: 768px) {
+    .journey-card {
+      max-width: 88% !important;
+      margin: 0 auto !important;
+      text-align: center !important;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+    }
+  }
+
+  /* SplitText line masks (scroll title reveal): extra room so accents and
+     descenders (Ç, Ã, É, Ó) are not clipped by the mask */
+  .split-line-mask {
+    padding-block: 0.15em 0.08em;
+    margin-block: -0.15em -0.08em;
+  }
+  .split-line {
+    background-clip: text;
+    -webkit-background-clip: text;
+  }
+
+  .text-reveal .char {
+    display: inline-block;
+    will-change: opacity;
+  }
+}
+
+/* ---------------- Continuous CSS loops (paused off-screen by cssLoops in animations.ts) ---------- */
+@keyframes spinAnimation {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes keySwing {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  50% {
+    transform: translateY(50px) rotate(-20deg);
+  }
+}
+@utility anim-spin-slow {
+  animation: spinAnimation 80s linear infinite;
+}
+@utility anim-key-swing {
+  animation: keySwing 20s ease-in-out infinite;
+  transform-origin: center center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .anim-spin-slow,
+  .anim-key-swing {
+    animation: none !important;
+  }
+}
