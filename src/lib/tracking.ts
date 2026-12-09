@@ -1,5 +1,5 @@
 /**
- * Google Tag Manager + UTM persistence.
+ * Google Tag Manager + Meta Pixel + UTM persistence.
  *
  * GTM is injected after the page "load" event (or on first interaction,
  * whichever comes first) so it never competes with the hero image for
@@ -12,7 +12,8 @@ declare global {
   }
 }
 
-const GTM_ID = import.meta.env.VITE_GTM_ID ?? 'GTM-TMS8LDVJ'
+const GTM_ID = import.meta.env.VITE_GTM_ID || 'GTM-M8DW7CQ8'
+const META_PIXEL_ID = '2527815774296141'
 export const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'] as const
 export type UtmKey = (typeof UTM_KEYS)[number]
 // Click ids + Google Ads ValueTrack params forwarded to the Smart Sales CRM
@@ -36,9 +37,52 @@ function injectGtm() {
   document.head.appendChild(s)
 }
 
+/**
+ * Meta Pixel — official base code. The fbq queue is created right away (so
+ * PageView and later events are never lost); fbevents.js itself is loaded
+ * with GTM, after "load" or on first interaction.
+ */
+type Fbq = ((...args: unknown[]) => void) & {
+  callMethod?: (...args: unknown[]) => void
+  queue: unknown[]
+  push: Fbq
+  loaded: boolean
+  version: string
+}
+function initMetaPixel() {
+  const w = window as unknown as { fbq?: Fbq; _fbq?: Fbq }
+  if (!META_PIXEL_ID || w.fbq) return
+  const n = function (...args: unknown[]) {
+    if (n.callMethod) n.callMethod(...args)
+    else n.queue.push(args)
+  } as Fbq
+  n.push = n
+  n.loaded = true
+  n.version = '2.0'
+  n.queue = []
+  w.fbq = n
+  if (!w._fbq) w._fbq = n
+  n('init', META_PIXEL_ID)
+  n('track', 'PageView')
+}
+
+let pixelLoaded = false
+function injectMetaPixel() {
+  if (pixelLoaded || !META_PIXEL_ID) return
+  pixelLoaded = true
+  const s = document.createElement('script')
+  s.async = true
+  s.src = 'https://connect.facebook.net/en_US/fbevents.js'
+  document.head.appendChild(s)
+}
+
 export function initTracking() {
   captureAttribution()
-  const trigger = () => injectGtm()
+  initMetaPixel()
+  const trigger = () => {
+    injectGtm()
+    injectMetaPixel()
+  }
   const events = ['pointerdown', 'keydown', 'scroll', 'touchstart'] as const
   events.forEach((e) => window.addEventListener(e, trigger, { once: true, passive: true }))
   const afterLoad = () => {
