@@ -15,7 +15,8 @@ declare global {
 const GTM_ID = import.meta.env.VITE_GTM_ID ?? 'GTM-TMS8LDVJ'
 export const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'] as const
 export type UtmKey = (typeof UTM_KEYS)[number]
-const CLICK_IDS = ['gclid', 'fbclid', 'wbraid', 'gbraid'] as const
+// Click ids + Google Ads ValueTrack params forwarded to the Smart Sales CRM
+const CLICK_IDS = ['gclid', 'fbclid', 'wbraid', 'gbraid', 'matchtype', 'adgroupid', 'creative'] as const
 const STORAGE_KEY = 'v2b_attribution'
 
 export function pushEvent(event: string, data: Record<string, unknown> = {}) {
@@ -79,4 +80,25 @@ export function getAttribution(): Record<string, string> {
     if (v) out[k] = v
   })
   return out
+}
+
+/** Lead contact data kept for the /obrigado/ WhatsApp message (this tab only). */
+export const LEAD_STORAGE_KEY = 'v2b_lead'
+export type StoredLead = { name: string; email: string; whatsapp: string }
+
+export function storeLead(lead: StoredLead) {
+  try {
+    sessionStorage.setItem(LEAD_STORAGE_KEY, JSON.stringify(lead))
+  } catch {
+    /* storage unavailable — the WhatsApp button keeps its default message */
+  }
+}
+
+export function readLead(): StoredLead | null {
+  try {
+    const lead = JSON.parse(sessionStorage.getItem(LEAD_STORAGE_KEY) || 'null')
+    return lead && typeof lead.name === 'string' ? lead : null
+  } catch {
+    return null
+  }
 }

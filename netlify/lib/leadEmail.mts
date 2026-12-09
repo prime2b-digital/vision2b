@@ -103,7 +103,7 @@ function buildMessage(lead: Lead) {
           <a href="${esc(waLink)}" style="display:inline-block;background:#25D366;color:#083017;font-weight:bold;font-size:14px;padding:12px 22px;border-radius:48px;text-decoration:none">Chamar no WhatsApp</a>
         </td></tr>
       </table>
-      <div style="color:#999;font-size:11px;margin-top:12px">Enviado automaticamente pelo formulário de evento.vision2b.com.br</div>
+      <div style="color:#999;font-size:11px;margin-top:12px">Enviado automaticamente pelo formulário de vision2b.com.br</div>
     </td></tr>
   </table>
 </body></html>`

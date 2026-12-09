@@ -1,6 +1,7 @@
 import './styles/global.css'
 import { cssUrl } from './lib/media'
-import { initTracking, pushEvent } from './lib/tracking'
+import { initTracking, pushEvent, readLead } from './lib/tracking'
+import { WHATSAPP_NUMBER } from './lib/contact'
 
 initTracking()
 
@@ -34,3 +35,18 @@ document.getElementById('whatsapp-cta')?.addEventListener('click', () => {
 document.getElementById('whatsapp-float')?.addEventListener('click', () => {
   pushEvent('whatsapp_click', { location: 'floating_button' })
 })
+
+// "Fale com um vendedor": pre-fill the WhatsApp message with the data the
+// visitor just sent in the form (kept in sessionStorage by LeadModal).
+const lead = readLead()
+const cta = document.getElementById('whatsapp-cta') as HTMLAnchorElement | null
+if (lead && cta) {
+  const lines = [
+    '[Vision2B] Olá, acabei de me cadastrar e gostaria de garantir meu ingresso para o Vision 2B 2027 (São José do Rio Preto/SP).',
+    '',
+    `Nome: ${lead.name}`,
+    `E-mail: ${lead.email}`,
+    `WhatsApp: ${lead.whatsapp}`,
+  ]
+  cta.href = `https://api.whatsapp.com/send/?phone=${WHATSAPP_NUMBER}&text=${encodeURIComponent(lines.join('\n'))}&type=phone_number&app_absent=0`
+}

@@ -1,17 +1,20 @@
 /**
- * POST /api/lead
+ * POST /api/lead — delivers to Smart Sales CRM, Make and e-mail in parallel
  *
  *  - Make webhook: form-urlencoded with the keys the current Make scenario
  *    already expects (Nome, Email, WhatsApp, utm_*, form_id, form_name),
  *    plus extra attribution fields at the end.
  *  - E-mail: formatted notification to LEAD_EMAIL_TO (contato@vision2b.com.br),
  *    via SMTP or Resend — see netlify/lib/leadEmail.mts.
+ *  - Smart Sales CRM: lead + deal via the external leads API — see
+ *    netlify/lib/smartSales.mts (token in SMARTSALES_API_KEY).
  *  - Redirect to /obrigado/ is handled in the browser.
  *
  * The Make URL lives only in the MAKE_WEBHOOK_URL environment variable.
  */
 import type { Config, Context } from '@netlify/functions'
 import { sendLeadEmail } from '../lib/leadEmail.mts'
+import { sendToSmartSales } from '../lib/smartSales.mts'
 
 const FORM_ID = '5325eb8a'
 const FORM_NAME = 'New Form'
@@ -99,15 +102,40 @@ export default async (req: Request, _context: Context) => {
     }),
   )
 
-  const [make, mail] = await Promise.allSettled(tasks)
+  // Smart Sales CRM (SMARTSALES_API_KEY) — creates the lead + deal
+  tasks.push(
+    sendToSmartSales({
+      name,
+      email,
+      phone: phoneDigits,
+      utm: Object.fromEntries(fields.filter(([k]) => k.startsWith('utm_'))),
+      gclid: str(body.gclid),
+      matchType: str(body.matchtype, 10),
+      adGroupId: str(body.adgroupid, 40),
+      creative: str(body.creative, 40),
+      customFields: {
+        evento: 'Vision 2B 2027 (São José do Rio Preto/SP)',
+        whatsapp: whatsapp,
+        utm_content: str(body.utm_content),
+        fbclid: str(body.fbclid),
+        cta: str(body.cta_location, 60),
+        pagina: str(body.page_url, 500),
+        referrer: str(body.referrer, 500),
+      },
+    }),
+  )
+
+  const [make, mail, crm] = await Promise.allSettled(tasks)
   if (make.status === 'rejected') console.error('[lead] make failed:', make.reason)
   if (mail.status === 'rejected') console.error('[lead] e-mail failed:', mail.reason)
+  if (crm.status === 'rejected') console.error('[lead] smart sales failed:', crm.reason)
 
-  // The lead is accepted if at least one destination (Make or e-mail) received it,
+  // The lead is accepted if at least one destination (CRM, Make or e-mail) received it,
   // so a temporary failure in one of them never loses a lead.
-  const delivered = make.status === 'fulfilled' || mail.status === 'fulfilled'
+  const ok = (r: PromiseSettledResult<unknown>) => r.status === 'fulfilled'
+  const delivered = ok(make) || ok(mail) || ok(crm)
   return delivered
-    ? json(200, { ok: true, make: make.status === 'fulfilled', email: mail.status === 'fulfilled' })
+    ? json(200, { ok: true, crm: ok(crm), make: ok(make), email: ok(mail) })
     : json(502, { ok: false, error: 'delivery_failed' })
 }
 

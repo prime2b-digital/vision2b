@@ -26,11 +26,12 @@ All media is already included and optimized:
 
 1. Push to GitHub and import in Netlify (build and publish settings are in `netlify.toml`).
 2. Environment variables:
+   - Smart Sales CRM API key: in `netlify/lib/smartSales.mts` (`SMARTSALES_API_KEY` constant, server only) or the `SMARTSALES_API_KEY` env var, which takes precedence
    - `MAKE_WEBHOOK_URL` — Make webhook (generate a new URL in Make and disable the old one after go-live)
    - E-mail: `LEAD_EMAIL_TO=contato@vision2b.com.br`, `LEAD_EMAIL_FROM` and **either** SMTP
      (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`) **or** `RESEND_API_KEY`
 3. Test on the preview URL (submit the form, check Make and the e-mail).
-4. Point `evento.vision2b.com.br` to Netlify and enable HTTPS.
+4. Point `vision2b.com.br` to Netlify and enable HTTPS.
 
 ## 3. Leads
 
@@ -46,11 +47,14 @@ All media is already included and optimized:
 - Make is the lead database — keep a Sheets/CRM step in the scenario.
 - Spam: honeypot + 2.5s minimum fill time.
 - Floating WhatsApp button (all pages): `src/lib/contact.ts` → +55 17 99194-8331.
-- dataLayer events: `lead_popup_open`, `generate_lead`, `whatsapp_click` (`location`: `floating_button` or `obrigado`). `/obrigado/` is unchanged for GTM conversions.
+- Smart Sales CRM: every lead creates a lead + deal (`netlify/lib/smartSales.mts`), with UTMs, gclid and
+  Google Ads ValueTrack params (`matchtype`, `adgroupid`, `creative`); extra data goes in `customFields`.
+- `/obrigado/` "Fale com um vendedor" pre-fills the WhatsApp message with the name, e-mail and WhatsApp
+  just sent (sessionStorage, same tab).
+- dataLayer events: `lead_popup_open`, `generate_lead`, `cadastro_lead` (on successful sign-up; redirect waits for GTM, max 1.2s), `whatsapp_click` (`location`: `floating_button` or `obrigado`). `/obrigado/` is unchanged for GTM conversions.
 
 ## 4. Review before go-live
 
-- `obrigado/index.html` still says "Vision2b Class Belém..." and the WhatsApp number is `(91) 8517-3878`.
 - Title/description/Open Graph were written from the page copy; JSON-LD `Event` + `FAQPage` included.
 
 ## 5. Performance

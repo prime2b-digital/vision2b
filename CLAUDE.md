@@ -1,12 +1,12 @@
 # Vision 2B 2027 — landing page
 
-Single-page event site for Vision 2B 2027 (`evento.vision2b.com.br`), built with
+Single-page event site for Vision 2B 2027 (`vision2b.com.br`), built with
 React 19 + Tailwind CSS v4 + GSAP 3 + Three.js, bundled by Vite and deployed on Netlify.
 
 ## Routes
 - `/` — `index.html`: intro video overlay (desktop) + landing page, same URL
 - `/obrigado/` — `obrigado/index.html`: thank-you page after the lead form (no framework bundle)
-- `/api/lead` — `netlify/functions/lead.mts`
+- `/api/lead` — `netlify/functions/lead.mts` (Smart Sales CRM + Make + e-mail)
 - `/vision-2027/*` — 301 to `/` (old URL, query string preserved)
 
 ## Commands
@@ -31,7 +31,8 @@ React 19 + Tailwind CSS v4 + GSAP 3 + Three.js, bundled by Vite and deployed on 
 - `src/three/keyScene.ts` — 3D key, code-split, renders on demand (`?keyDebug` shows/logs the pose)
 - `src/lib/media.ts` — source path → optimized file (`photos/EMY06720.jpg` → `/media/photos/EMY06720.webp`)
 - `src/lib/tracking.ts` — deferred GTM, dataLayer events, UTM persistence
-- `netlify/functions/lead.mts` — `POST /api/lead`: Make webhook + e-mail in parallel
+- `netlify/functions/lead.mts` — `POST /api/lead`: Smart Sales CRM + Make webhook + e-mail in parallel
+- `netlify/lib/smartSales.mts` — Smart Sales external leads API (`SMARTSALES_API_KEY`, server only)
 - `netlify/lib/leadEmail.mts` — lead e-mail template and sender (SMTP or Resend)
 
 ## Assets

@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { gsap } from 'gsap'
-import { getAttribution, pushEvent, UTM_KEYS } from '../lib/tracking'
+import { getAttribution, pushEvent, storeLead, UTM_KEYS } from '../lib/tracking'
 
 /* ------------------------------------------------------------------ */
 /* Context: any CTA can open the lead popup                           */
@@ -101,8 +101,17 @@ function LeadModal({ source, onClose }: { source?: string; onClose: () => void }
         }),
       })
       if (!res.ok) throw new Error(String(res.status))
+      storeLead({ name: data.name ?? '', email: data.email ?? '', whatsapp: data.whatsapp ?? '' })
       pushEvent('generate_lead', { form_name: 'Cadastro Vision2B', cta_location: source })
-      window.location.assign(THANK_YOU_URL)
+      // Redirect once GTM has processed cadastro_lead (eventCallback), or after 1s at most
+      let redirected = false
+      const goToThankYou = () => {
+        if (redirected) return
+        redirected = true
+        window.location.assign(THANK_YOU_URL)
+      }
+      pushEvent('cadastro_lead', { eventCallback: goToThankYou, eventTimeout: 1000 })
+      setTimeout(goToThankYou, 1200)
     } catch {
       setStatus('error')
     }
